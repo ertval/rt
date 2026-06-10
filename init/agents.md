@@ -33,11 +33,8 @@ Output images are generated in PPM format.
 * [x] Vector length calculation
 * [x] Vector normalization
 * [x] Dot product
-
-### Pending
-
-* [ ] Cross product (optional)
-* [ ] Unit tests for Vec3
+* [x] Cross product (optional)
+* [x] Unit tests for Vec3
 
 ---
 
