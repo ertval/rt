@@ -1,4 +1,4 @@
 mod models;
+mod vec3;
 
-use models::*;
 
