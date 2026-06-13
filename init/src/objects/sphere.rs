@@ -13,7 +13,7 @@ impl Sphere {
 
 impl Object for Sphere {
     fn intersect(&self, ray: &Ray) -> Option<Hit> {
-        // TODO: Implement sphere intersection
+       for ray.at
         None
     }
 }

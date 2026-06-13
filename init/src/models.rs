@@ -42,3 +42,21 @@ pub struct Hit {
 pub trait Object {
     fn intersect(&self, ray: &Ray) -> Option<Hit>;
 }
+
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Camera {
+    pub origin: Vec3,
+    pub viewport_width: f64,
+    pub viewport_height: f64,
+    pub image_width: u32,
+    pub image_height: u32,
+    pub focal_length: f64,
+}
+
+pub struct Sphere {
+    pub center: Vec3,
+    pub radius: f64,
+    pub color: Color,
+}
+
