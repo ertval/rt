@@ -50,13 +50,13 @@ Output images are generated in PPM format.
 
 ## Camera
 
-### Pending
+### Completed
 
-* [ ] Camera structure
-* [ ] Camera position
-* [ ] Camera direction
-* [ ] Viewport calculation
-* [ ] Generate rays per pixel
+* [x] Camera structure
+* [x] Camera position
+* [x] Camera direction
+* [x] Viewport calculation
+* [x] Generate rays per pixel
 
 ---
 

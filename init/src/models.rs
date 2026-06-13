@@ -12,6 +12,19 @@ pub struct Ray {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct Camera {
+    pub position: Vec3,
+    pub direction: Vec3,
+    pub viewport_width: f64,
+    pub viewport_height: f64,
+    pub image_width: u32,
+    pub image_height: u32,
+    pub lower_left_corner: Vec3,
+    pub horizontal: Vec3,
+    pub vertical: Vec3,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct Color {
     pub r: u8,
     pub g: u8,
