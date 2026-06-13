@@ -40,11 +40,11 @@ Output images are generated in PPM format.
 
 ## Ray
 
-### Pending
+### Completed
 
-* [ ] Ray structure
-* [ ] Ray::new()
-* [ ] Ray::at(t)
+* [x] Ray structure
+* [x] Ray::new()
+* [x] Ray::at(t)
 
 ---
 
