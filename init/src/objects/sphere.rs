@@ -47,6 +47,8 @@ impl Object for Sphere {
             color: self.color,
         })
     }
+    
+    
 }
 
 
