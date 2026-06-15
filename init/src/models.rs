@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Vec3 {
     pub x: f64,
     pub y: f64,
@@ -10,8 +10,7 @@ pub struct Ray {
     pub origin: Vec3,
     pub direction: Vec3,
 }
-
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Camera {
     pub position: Vec3,
     pub direction: Vec3,
@@ -41,17 +40,6 @@ pub struct Hit {
 
 pub trait Object {
     fn intersect(&self, ray: &Ray) -> Option<Hit>;
-}
-
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Camera {
-    pub origin: Vec3,
-    pub viewport_width: f64,
-    pub viewport_height: f64,
-    pub image_width: u32,
-    pub image_height: u32,
-    pub focal_length: f64,
 }
 
 pub struct Sphere {

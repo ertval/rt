@@ -1,7 +1,7 @@
 use crate::models::{Camera, Ray, Vec3};
 
 impl Camera {
-    pub fn new() -> Self {
+    pub fn new(position: Vec3, direction: Vec3, v_up: Vec3, vfov: f64, aspect_ratio: f64, image_width: u32, image_height: u32) -> Self {
         let forward = direction.normalize();
         let right = forward.cross(&v_up).normalize();
         let up = right.cross(&forward);
