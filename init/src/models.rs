@@ -48,3 +48,7 @@ pub struct Sphere {
     pub color: Color,
 }
 
+pub struct Light{
+    pub position: Vec3,
+    pub brightness: f64,
+}

@@ -24,12 +24,12 @@ fn main() {
         Color { r: 255, g: 0, b: 0 },
     );
 
-    println!("P3");
-    println!("800 600");
-    println!("255");
+   println!("P3");
+   println!("{} {}", camera.image_width, camera.image_height);
+   println!("255");
 
-    for y in 0..600u32 {
-        for x in 0..800u32 {
+    for y in 0..camera.image_height {
+        for x in 0..camera.image_width {
             let ray = camera.get_ray(x, y);
 
             let color = sphere.intersect(&ray)
