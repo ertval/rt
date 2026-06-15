@@ -66,4 +66,38 @@ mod tests {
             assert_eq!(sphere.radius, 1.0);
             assert_eq!(sphere.color, Color { r: 255, g: 0, b: 0 });
         }
-}
+    #[test]
+        fn test_sphere_intersect_hit() {
+            let sphere = Sphere::new(
+                Vec3::new(0.0, 0.0, -5.0),
+                1.0,
+                Color { r: 255, g: 0, b: 0 },
+            );
+
+            let ray = Ray::new(
+                Vec3::new(0.0, 0.0, 0.0),
+                Vec3::new(0.0, 0.0, -1.0),
+            );
+
+            let hit = sphere.intersect(&ray).unwrap();
+
+            assert_eq!(hit.distance, 4.0);
+            assert_eq!(hit.point, Vec3::new(0.0, 0.0, -4.0));
+            assert_eq!(hit.normal, Vec3::new(0.0, 0.0, 1.0));
+        }
+    #[test]
+        fn test_sphere_intersect_miss() {
+            let sphere = Sphere::new(
+                Vec3::new(0.0, 0.0, -5.0),
+                1.0,
+                Color { r: 255, g: 0, b: 0 },
+            );
+
+            let ray = Ray::new(
+                Vec3::new(0.0, 0.0, 0.0),
+                Vec3::new(0.0, 1.0, 0.0),
+            );
+
+            assert!(sphere.intersect(&ray).is_none());
+        }
+    }
