@@ -52,3 +52,13 @@ pub struct Light{
     pub position: Vec3,
     pub brightness: f64,
 }
+
+pub struct Scene {
+    pub objects: Vec<Box<dyn Object>>,
+    pub lights: Vec<Light>,
+}
+
+pub struct Renderer {
+    pub scene: Scene,
+    pub camera: Camera,
+}

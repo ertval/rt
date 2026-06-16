@@ -1,4 +1,4 @@
-use crate::models::{Color, Light, Object, Ray, Sphere, Vec3};
+use crate::models::{Color, Light, Object, Ray, Vec3, Sphere};
 
 impl Light {
     pub fn new(position: Vec3, brightness: f64) -> Self {
@@ -36,8 +36,8 @@ mod tests {
     #[test]
     fn test_ray_hit() {
         let light = Light::new(Vec3::new(0.0, 0.0, 0.0), 1.0);
-        let ray = Ray::new(Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0));
-        let object = Sphere::new(Vec3::new(0.0, 0.0, 0.0), 1.0, Color::new(255, 0, 0));
+        let ray = Ray::new(Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, -1.0));
+        let object = Sphere::new(Vec3::new(0.0, 0.0, -5.0), 1.0, Color::new(255, 0, 0));
         let color = light.ray_hit(&ray, &object);
         assert_eq!(color, Color::new(255, 0, 0));
     }

@@ -3,9 +3,13 @@ mod models;
 mod vec3;
 mod ray;
 mod camera;
+mod color;
 mod objects;
+mod light;
+mod scene;
 
-use crate::models::{Camera, Vec3, Color, Sphere, Object};
+use crate::models::{Camera, Vec3, Color, Sphere, Scene};
+
 
 fn main() {
     let camera = Camera::new(
@@ -24,6 +28,9 @@ fn main() {
         Color { r: 255, g: 0, b: 0 },
     );
 
+    let mut scene = Scene::new();
+    scene.add_object(Box::new(sphere));
+
    println!("P3");
    println!("{} {}", camera.image_width, camera.image_height);
    println!("255");
@@ -32,9 +39,7 @@ fn main() {
         for x in 0..camera.image_width {
             let ray = camera.get_ray(x, y);
 
-            let color = sphere.intersect(&ray)
-                .map(|hit| hit.color)
-                .unwrap_or(Color { r: 0, g: 0, b: 0 });
+            let color = scene.closest_hit(&ray).map(|hit| hit.color).unwrap_or(Color::new(0, 0, 0));
 
             println!("{} {} {}", color.r, color.g, color.b);
         }
