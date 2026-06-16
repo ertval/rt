@@ -64,8 +64,8 @@ Output images are generated in PPM format.
 
 ### Sphere
 
-* [ ] Sphere structure
-* [ ] Ray-sphere intersection
+* [x] Sphere structure
+* [x] Ray-sphere intersection
 
 ### Plane
 
@@ -86,22 +86,23 @@ Output images are generated in PPM format.
 
 ## Scene Management
 
-### Pending
+### Completed
 
-* [ ] Scene structure
-* [ ] Store multiple objects
-* [ ] Store lights
+* [x] Scene structure
+* [x] Store multiple objects (`Vec<Box<dyn Object>>`)
+* [x] Store lights (`Vec<Light>`)
+* [x] Closest hit selection across all objects
 
 ---
 
 ## Lighting
 
-### Pending
+### Completed
 
-* [ ] Point light
-* [ ] Brightness control
-* [ ] Surface normals
-* [ ] Lambert shading
+* [x] Point light (`Light` struct with `position` and `brightness`)
+* [x] Brightness control
+* [x] Surface normals (computed in sphere intersection)
+* [x] Lambert shading (`dot(normal, light_dir) * brightness`)
 
 ---
 
@@ -116,20 +117,22 @@ Output images are generated in PPM format.
 
 ## Rendering
 
-### Pending
+### Completed
 
-* [ ] PPM header generation
-* [ ] Pixel color output
-* [ ] Render loop
-* [ ] Resolution configuration
+* [x] PPM header generation
+* [x] Pixel color output
+* [x] Render loop (`Renderer::render()`)
+* [x] Resolution configuration (via `Camera` `image_width` / `image_height`)
+* [x] `Renderer` struct wiring `Camera` + `Scene`
+* [x] `trace_ray` — diffuse shading via first light in scene
 
 ---
 
 ## Required Scenes
 
-### Pending
+### In Progress
 
-* [ ] Sphere scene
+* [x] Sphere scene (red sphere at `(0,0,-5)`, light at `(-10,10,5)`)
 * [ ] Plane + Cube scene
 * [ ] All objects scene
 * [ ] Alternate camera scene
@@ -145,6 +148,7 @@ Output images are generated in PPM format.
 * [ ] Brightness configuration examples
 * [ ] User guide
 
+---
 
 ## Concepts Learned
 
@@ -152,3 +156,7 @@ Output images are generated in PPM format.
 - Dot product measures alignment between vectors.
 - Normalized vectors have length 1.
 - Rays consist of an origin and a direction.
+- The `Object` trait uses `Box<dyn Object>` to store different shape types together.
+- `Light` is a plain struct (not a trait) — no dynamic dispatch needed with one light type.
+- Lambert shading: `brightness = clamp(dot(normal, light_dir) * light.brightness, 0, 1)`.
+- Rust `impl` blocks in separate files must be declared with `mod filename;` to be compiled.

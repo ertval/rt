@@ -7,8 +7,9 @@ mod color;
 mod objects;
 mod light;
 mod scene;
+mod renderer;
 
-use crate::models::{Camera, Vec3, Color, Sphere, Scene};
+use crate::models::{Camera, Vec3, Color, Sphere, Scene, Renderer, Light};
 
 
 fn main() {
@@ -31,17 +32,9 @@ fn main() {
     let mut scene = Scene::new();
     scene.add_object(Box::new(sphere));
 
-   println!("P3");
-   println!("{} {}", camera.image_width, camera.image_height);
-   println!("255");
+    let light = Light::new(Vec3::new(-10.0, 10.0, 5.0), 1.0);
+    scene.add_light(light);
 
-    for y in 0..camera.image_height {
-        for x in 0..camera.image_width {
-            let ray = camera.get_ray(x, y);
-
-            let color = scene.closest_hit(&ray).map(|hit| hit.color).unwrap_or(Color::new(0, 0, 0));
-
-            println!("{} {} {}", color.r, color.g, color.b);
-        }
-    }
+    let renderer = Renderer::new(camera, scene);
+    renderer.render();
 }
