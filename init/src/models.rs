@@ -1,4 +1,4 @@
-pub const EPSILON: f64 = 1e-9;
+pub const EPSILON: f64 = 1e-4;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Vec3 {

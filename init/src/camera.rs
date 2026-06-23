@@ -1,12 +1,23 @@
-use crate::models::{Camera, Ray, Vec3};
+use crate::models::{Camera, Ray, Vec3, EPSILON};
 
 impl Camera {
     pub fn new(position: Vec3, direction: Vec3, v_up: Vec3, vfov: f64, aspect_ratio: f64, image_width: u32, image_height: u32) -> Self {
         let forward = direction.normalize();
-        let right = forward.cross(&v_up).normalize();
+        let mut right = forward.cross(&v_up);
+        if right.length() < EPSILON {
+            // Gimbal lock fallback: choose alternative v_up
+            let alt_up = if forward.x.abs() < 0.9 {
+                Vec3::new(1.0, 0.0, 0.0)
+            } else {
+                Vec3::new(0.0, 0.0, 1.0)
+            };
+            right = forward.cross(&alt_up);
+        }
+        let right = right.normalize();
         let up = right.cross(&forward);
 
-        let theta = vfov.to_radians();
+        let clamped_vfov = vfov.clamp(0.1, 179.9);
+        let theta = clamped_vfov.to_radians();
         let half_height = (theta / 2.0).tan();
         let viewport_height = 2.0 * half_height;
         let viewport_width = aspect_ratio * viewport_height;
@@ -104,5 +115,50 @@ mod tests {
         assert!(direction.x < 0.0);
         assert!(direction.y > 0.0);
         assert!(direction.z < 0.0);
+    }
+
+    #[test]
+    fn test_camera_gimbal_lock() {
+        // Position at origin, looking straight up (0, 1, 0), with v_up also straight up (0, 1, 0)
+        let camera = Camera::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            90.0,
+            1.0,
+            100,
+            100,
+        );
+        // The camera construction should succeed and horizontal/vertical vectors should be valid non-zero
+        assert!(camera.horizontal.length() > 0.0);
+        assert!(camera.vertical.length() > 0.0);
+    }
+
+    #[test]
+    fn test_camera_extreme_values() {
+        // vfov very small
+        let cam_small = Camera::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, -1.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            0.001,
+            1.0,
+            100,
+            100,
+        );
+        assert!(cam_small.viewport_height > 0.0);
+
+        // vfov very large / invalid
+        let cam_large = Camera::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, -1.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            200.0,
+            1.0,
+            100,
+            100,
+        );
+        // Should have clamped to 179.9
+        assert!(cam_large.viewport_height > 0.0);
     }
 }

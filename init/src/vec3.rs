@@ -14,9 +14,7 @@ impl Vec3 {
     }
     pub fn normalize(&self) -> Self {
         let len = self.length();
-        if len == 0.0 {
-            return Self::zero();
-        }
+        assert!(len > 0.0, "Cannot normalize zero vector");
         Self {
             x: self.x / len,
             y: self.y / len,
@@ -133,6 +131,12 @@ mod tests {
         assert_eq!(result.x, 0.6);
         assert_eq!(result.y, 0.8);
         assert_eq!(result.z, 0.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "Cannot normalize zero vector")]
+    fn test_normalize_zero() {
+        Vec3::zero().normalize();
     }
 
     #[test]

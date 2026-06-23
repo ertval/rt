@@ -183,5 +183,6 @@ mod tests {
         let hit = cube.intersect(&ray).unwrap();
         assert_eq!(hit.distance, 4.0);
         assert_eq!(hit.point, Vec3::new(1.0, 1.0, -4.0));
+        assert_eq!(hit.normal, Vec3::new(1.0, 0.0, 0.0));
     }
 }

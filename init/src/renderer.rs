@@ -13,33 +13,38 @@ impl Renderer {
         }
 
         if let Some(hit) = self.scene.closest_hit(ray) {
-            let light = &self.scene.lights[0];
-            let light_vec = light.position - hit.point;
-            let light_distance = light_vec.length();
-            let light_dir = light_vec.normalize();
+            let ambient = 0.1;
+            let mut total_diffuse = 0.0;
 
-            // Trace shadow ray
-            let shadow_origin = hit.point + hit.normal * EPSILON;
-            let shadow_ray = Ray::new(shadow_origin, light_dir);
-            let mut occluded = false;
+            for light in &self.scene.lights {
+                let light_vec = light.position - hit.point;
+                let light_distance = light_vec.length();
+                if light_distance < EPSILON {
+                    continue;
+                }
+                let light_dir = light_vec.normalize();
 
-            for object in &self.scene.objects {
-                if let Some(shadow_hit) = object.intersect(&shadow_ray) {
-                    if shadow_hit.distance < light_distance {
-                        occluded = true;
-                        break;
+                // Trace shadow ray
+                let shadow_origin = hit.point + hit.normal * EPSILON;
+                let shadow_ray = Ray::new(shadow_origin, light_dir);
+                let mut occluded = false;
+
+                for object in &self.scene.objects {
+                    if let Some(shadow_hit) = object.intersect(&shadow_ray) {
+                        if shadow_hit.distance < light_distance {
+                            occluded = true;
+                            break;
+                        }
                     }
+                }
+
+                if !occluded {
+                    let diffuse = (hit.normal.dot(&light_dir) * light.brightness).max(0.0);
+                    total_diffuse += diffuse;
                 }
             }
 
-            let ambient = 0.1;
-            let brightness = if occluded {
-                ambient
-            } else {
-                let diffuse = (hit.normal.dot(&light_dir) * light.brightness).clamp(0.0, 1.0);
-                (ambient + diffuse).clamp(0.0, 1.0)
-            };
-
+            let brightness = (ambient + total_diffuse).clamp(0.0, 1.0);
             hit.color.brightness(brightness)
         } else {
             Color::new(0, 0, 0)
@@ -147,6 +152,7 @@ mod tests {
             Vec3::new(0.0, 1.0, 0.0),
             Color::new(255, 255, 255),
         );
+        let plane_color = plane.color;
         scene.add_object(Box::new(plane));
 
         // Light at (0, 5, -5) directly above the sphere
@@ -162,8 +168,8 @@ mod tests {
         );
 
         let color_shadowed = renderer.trace_ray(&ray_shadowed);
-        // Plane is white, ambient is 0.1. So 255 * 0.1 = 25.5, rounded is 26.
-        assert_eq!(color_shadowed.r, 26);
+        let expected_shadowed = (plane_color.r as f64 * 0.1).round() as u8;
+        assert_eq!(color_shadowed.r, expected_shadowed);
 
         // Ray hitting the plane at a point not shadowed: e.g., (2.0, -2.0, -5.0).
         let ray_unshadowed = Ray::new(
@@ -172,7 +178,114 @@ mod tests {
         );
         let color_unshadowed = renderer.trace_ray(&ray_unshadowed);
         // Should be brighter than ambient
-        assert!(color_unshadowed.r > 26);
+        assert!(color_unshadowed.r > expected_shadowed);
     }
 
+    #[test]
+    fn test_renderer_diagonal_shadows() {
+        let camera = Camera::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, -1.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            90.0,
+            1.0,
+            10,
+            10,
+        );
+        let mut scene = Scene::new();
+        
+        let sphere = crate::models::Sphere::new(
+            Vec3::new(0.0, 0.0, -5.0),
+            1.0,
+            Color::new(255, 0, 0),
+        );
+        scene.add_object(Box::new(sphere));
+
+        let plane = crate::models::Plane::new(
+            Vec3::new(0.0, -2.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            Color::new(255, 255, 255),
+        );
+        let plane_color = plane.color;
+        scene.add_object(Box::new(plane));
+
+        // Light at (-5, 5, -5) diagonally above the sphere
+        let light = crate::models::Light::new(Vec3::new(-5.0, 5.0, -5.0), 1.0);
+        scene.add_light(light);
+
+        let renderer = Renderer::new(camera, scene);
+
+        // Ray hitting the plane at (2, -2, -5), which is in the diagonal shadow cast by the sphere.
+        let ray_shadowed = Ray::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(2.0, -2.0, -5.0).normalize(),
+        );
+
+        let color_shadowed = renderer.trace_ray(&ray_shadowed);
+        let expected_shadowed = (plane_color.r as f64 * 0.1).round() as u8;
+        assert_eq!(color_shadowed.r, expected_shadowed);
+
+        // Ray hitting the plane at (0, -2, -5) is not shadowed (since light is to the left, shadow is cast to the right).
+        let ray_unshadowed = Ray::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, -2.0, -5.0).normalize(),
+        );
+        let color_unshadowed = renderer.trace_ray(&ray_unshadowed);
+        assert!(color_unshadowed.r > expected_shadowed);
+    }
+
+    #[test]
+    fn test_renderer_multi_object_shadows() {
+        let camera = Camera::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, -1.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            90.0,
+            1.0,
+            10,
+            10,
+        );
+        let mut scene = Scene::new();
+        
+        // Sphere 1 in the middle
+        let sphere1 = crate::models::Sphere::new(
+            Vec3::new(0.0, 0.0, -5.0),
+            1.0,
+            Color::new(255, 0, 0),
+        );
+        scene.add_object(Box::new(sphere1));
+
+        // Sphere 2 higher up
+        let sphere2 = crate::models::Sphere::new(
+            Vec3::new(0.0, 2.0, -5.0),
+            1.0,
+            Color::new(0, 255, 0),
+        );
+        scene.add_object(Box::new(sphere2));
+
+        // Plane below
+        let plane = crate::models::Plane::new(
+            Vec3::new(0.0, -2.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            Color::new(255, 255, 255),
+        );
+        let plane_color = plane.color;
+        scene.add_object(Box::new(plane));
+
+        // Light at (0, 5, -5) directly above both spheres
+        let light = crate::models::Light::new(Vec3::new(0.0, 5.0, -5.0), 1.0);
+        scene.add_light(light);
+
+        let renderer = Renderer::new(camera, scene);
+
+        // Ray hitting the plane directly under the spheres (should be in shadow).
+        let ray_shadowed = Ray::new(
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, -2.0, -5.0).normalize(),
+        );
+
+        let color_shadowed = renderer.trace_ray(&ray_shadowed);
+        let expected_shadowed = (plane_color.r as f64 * 0.1).round() as u8;
+        assert_eq!(color_shadowed.r, expected_shadowed);
+    }
 }

@@ -41,7 +41,12 @@ impl Object for Cylinder {
                             closest_t = t;
                             let hit_point = ray.at(t);
                             let local = hit_point - self.center;
-                            closest_normal = Vec3::new(local.x, 0.0, local.z).normalize();
+                            let normal_proj = Vec3::new(local.x, 0.0, local.z);
+                            closest_normal = if normal_proj.length() < EPSILON {
+                                Vec3::new(1.0, 0.0, 0.0)
+                            } else {
+                                normal_proj.normalize()
+                            };
                         }
                     }
                 }
@@ -187,6 +192,22 @@ mod tests {
         let ray = Ray::new(
             Vec3::new(0.0, 0.0, 0.0),
             Vec3::new(0.0, 0.0, 1.0), // shoot opposite direction
+        );
+        assert!(cyl.intersect(&ray).is_none());
+    }
+
+    #[test]
+    fn test_cylinder_intersect_y_range_miss() {
+        let cyl = Cylinder::new(
+            Vec3::new(0.0, 0.0, -5.0),
+            1.0,
+            2.0, // y-range from -1.0 to 1.0
+            Color::new(0, 200, 0),
+        );
+        // Ray at y = 2.0 (outside range) shooting straight through the cylinder body region
+        let ray = Ray::new(
+            Vec3::new(0.0, 2.0, 0.0),
+            Vec3::new(0.0, 0.0, -1.0),
         );
         assert!(cyl.intersect(&ray).is_none());
     }
