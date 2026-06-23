@@ -37,6 +37,7 @@ impl Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::{Sphere, Vec3, Color};
     
     #[test]
     fn test_scene_new() {

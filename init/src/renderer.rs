@@ -66,6 +66,7 @@ impl Renderer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::Vec3;
     #[test]
     fn test_renderer_new() {
         let camera = Camera::new(
