@@ -69,18 +69,18 @@ Output images are generated in PPM format.
 
 ### Plane
 
-* [ ] Plane structure
-* [ ] Ray-plane intersection
+* [x] Plane structure
+* [x] Ray-plane intersection
 
 ### Cube
 
-* [ ] Cube structure
-* [ ] Ray-cube intersection
+* [x] Cube structure
+* [x] Ray-cube intersection
 
 ### Cylinder
 
-* [ ] Cylinder structure
-* [ ] Ray-cylinder intersection
+* [x] Cylinder structure
+* [x] Ray-cylinder intersection
 
 ---
 
@@ -108,10 +108,10 @@ Output images are generated in PPM format.
 
 ## Shadows
 
-### Pending
+### Completed
 
-* [ ] Shadow rays
-* [ ] Occlusion detection
+* [x] Shadow rays
+* [x] Occlusion detection
 
 ---
 
@@ -130,23 +130,23 @@ Output images are generated in PPM format.
 
 ## Required Scenes
 
-### In Progress
+### Completed
 
 * [x] Sphere scene (red sphere at `(0,0,-5)`, light at `(-10,10,5)`)
-* [ ] Plane + Cube scene
-* [ ] All objects scene
-* [ ] Alternate camera scene
+* [x] Plane + Cube scene
+* [x] All objects scene
+* [x] Alternate camera scene
 
 ---
 
 ## Documentation
 
-### Pending
+### Completed
 
-* [ ] Object creation examples
-* [ ] Camera configuration examples
-* [ ] Brightness configuration examples
-* [ ] User guide
+* [x] Object creation examples
+* [x] Camera configuration examples
+* [x] Brightness configuration examples
+* [x] User guide
 
 ---
 

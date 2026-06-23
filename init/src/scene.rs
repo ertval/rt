@@ -1,4 +1,4 @@
-use crate::models::{Ray, Object, Scene,Light,Hit, Color, Vec3, Sphere};
+use crate::models::{Ray, Object, Scene, Light, Hit};
 
 
 impl Scene {

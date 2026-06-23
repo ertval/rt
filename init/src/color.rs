@@ -6,9 +6,9 @@ impl Color {
     }
     pub fn brightness(&self, brightness: f64) -> Color {
         Color {
-            r: (self.r as f64 * brightness) as u8,
-            g: (self.g as f64 * brightness) as u8,
-            b: (self.b as f64 * brightness) as u8,
+            r: (self.r as f64 * brightness).round() as u8,
+            g: (self.g as f64 * brightness).round() as u8,
+            b: (self.b as f64 * brightness).round() as u8,
         }
     }
 
@@ -31,7 +31,7 @@ mod tests {
     fn test_brightness() {
         let color = Color::new(255, 0, 0);
         let brightness = color.brightness(0.5);
-        assert_eq!(brightness.r, 127);
+        assert_eq!(brightness.r, 128);
         assert_eq!(brightness.g, 0);
         assert_eq!(brightness.b, 0);
     }

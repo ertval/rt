@@ -1,3 +1,5 @@
+pub const EPSILON: f64 = 1e-9;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Vec3 {
     pub x: f64,
@@ -61,4 +63,23 @@ pub struct Scene {
 pub struct Renderer {
     pub scene: Scene,
     pub camera: Camera,
+}
+
+pub struct Plane {
+    pub point_on_plane: Vec3,
+    pub normal: Vec3,
+    pub color: Color,
+}
+
+pub struct Cube {
+    pub center: Vec3,
+    pub half_size: f64,
+    pub color: Color,
+}
+
+pub struct Cylinder {
+    pub center: Vec3,
+    pub radius: f64,
+    pub height: f64,
+    pub color: Color,
 }
