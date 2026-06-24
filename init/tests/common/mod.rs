@@ -1,5 +1,6 @@
 use std::process::Command;
 
+#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct PpmImage {
     pub width: u32,
@@ -10,7 +11,7 @@ pub struct PpmImage {
 
 pub fn run_scene(scene_num: u32, width: u32, height: u32) -> String {
     let output = Command::new("cargo")
-        .args(&[
+        .args([
             "run",
             "--bin",
             "init",

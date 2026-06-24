@@ -30,11 +30,9 @@ impl Renderer {
                 let mut occluded = false;
 
                 for object in &self.scene.objects {
-                    if let Some(shadow_hit) = object.intersect(&shadow_ray) {
-                        if shadow_hit.distance < light_distance {
-                            occluded = true;
-                            break;
-                        }
+                    if object.intersect(&shadow_ray).is_some_and(|sh| sh.distance < light_distance) {
+                        occluded = true;
+                        break;
                     }
                 }
 
@@ -58,7 +56,7 @@ impl Renderer {
 
         for y in 0..self.camera.image_height {
             for x in 0..self.camera.image_width {
-                let ray = self.camera.get_ray(x as u32, y as u32);
+                let ray = self.camera.get_ray(x, y);
                 let color = self.trace_ray(&ray);
 
                 println!("{} {} {}", color.r, color.g, color.b);

@@ -22,11 +22,9 @@ impl Scene {
         let mut closest_distance = f64::INFINITY;
 
         for object in &self.objects {
-            if let Some(hit) = object.intersect(ray) {
-                if hit.distance < closest_distance {
-                    closest_distance = hit.distance;
-                    closest_hit = Some(hit);
-                }
+            if let Some(hit) = object.intersect(ray).filter(|hit| hit.distance < closest_distance) {
+                closest_distance = hit.distance;
+                closest_hit = Some(hit);
             }
         }
 

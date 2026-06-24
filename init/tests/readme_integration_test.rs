@@ -43,7 +43,7 @@ fn test_cli_usage_output() {
     // Readme: program must be usable. Verify CLI rejection on missing args.
     use std::process::Command;
     let output = Command::new("cargo")
-        .args(&["run", "--bin", "init", "--"])
+        .args(["run", "--bin", "init", "--"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("Failed to execute cargo run");
@@ -61,7 +61,7 @@ fn test_cli_usage_output() {
 fn test_cli_invalid_scene_rejected() {
     use std::process::Command;
     let output = Command::new("cargo")
-        .args(&["run", "--bin", "init", "--", "99", "5", "5"])
+        .args(["run", "--bin", "init", "--", "99", "5", "5"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("Failed to execute cargo run");
